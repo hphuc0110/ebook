@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Interview Guideline — E-Book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #fafafa;
+      --bg-warm: #f5f4f0;
+      --ink: #1a1a1a;
+      --ink-muted: #4a4a52;
+      --accent: #c4b5fd;
+      --accent-dark: #8b7fd6;
+      --chapters-bg: #1a1a2e;
+      --white: #ffffff;
+      --shadow-soft: 0 8px 32px rgba(26, 26, 26, 0.08);
+      --shadow-card: 0 16px 48px rgba(26, 26, 26, 0.12);
+      --radius: 16px;
+      --radius-sm: 8px;
+      --font-body: "DM Sans", "Inter", system-ui, sans-serif;
+      --font-display: "Playfair Display", Georgia, serif;
+      --step: 8px;
+      --reader-fs-small: 15px;
+      --reader-fs-medium: 17px;
+      --reader-fs-large: 20px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes screenEnter {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .app-screen:not(.is-active) {
+      display: none !important;
+    }
+    .app-screen.is-active {
+      display: block;
+      min-height: 100vh;
+      animation: screenEnter 0.45s ease both;
+    }
+
+    /* ——— Screen 1: Hero ——— */
+    .hero.is-active {
+      display: flex !important;
+      flex-direction: column;
+    }
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(250, 245, 255, 0.88) 0%, rgba(240, 253, 250, 0.82) 45%, rgba(255, 247, 237, 0.85) 100%),
+        url("https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Claude_Monet%2C_Impression%2C_soleil_levant.jpg/1920px-Claude_Monet%2C_Impression%2C_soleil_levant.jpg") center / cover no-repeat;
+      filter: saturate(1.05);
+    }
+    .hero__mesh {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 30%, rgba(196, 181, 253, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 80% 20%, rgba(253, 186, 116, 0.2) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 70% at 50% 80%, rgba(167, 243, 208, 0.25) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .hero__inner {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--step) * 4) calc(var(--step) * 2);
+    }
+
+    .book-card {
+      width: min(100%, 320px);
+      aspect-ratio: 3 / 4;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      padding: calc(var(--step) * 4);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: floatCard 6s ease-in-out infinite;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .book-card__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4vw, 1.875rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 var(--step);
+      color: var(--ink);
+    }
+    .book-card__subtitle {
+      font-size: 0.9375rem;
+      color: var(--ink-muted);
+      margin: 0 0 calc(var(--step) * 3);
+      line-height: 1.5;
+    }
+    .book-card__author {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--step) * 1.5);
+      margin-top: auto;
+    }
+    .book-card__avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e9d5ff, #fde68a);
+      flex-shrink: 0;
+    }
+    .book-card__author-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .book-card__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--step);
+      margin-top: calc(var(--step) * 3);
+      flex-wrap: wrap;
+    }
+    .price-badge {
+      background: var(--accent);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.875rem;
+      padding: calc(var(--step) * 0.75) calc(var(--step) * 1.5);
+      border-radius: 999px;
+    }
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 999px;
+      padding: calc(var(--step) * 1.25) calc(var(--step) * 2.5);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn--primary {
+      background: var(--ink);
+      color: var(--white);
+      box-shadow: 0 4px 16px rgba(26, 26, 26, 0.2);
+    }
+    .btn--primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(26, 26, 26, 0.25);
+    }
+    .btn--ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 2px solid rgba(26, 26, 26, 0.15);
+    }
+    .btn--ghost:hover {
+      border-color: var(--ink);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .chapters-preview {
+      background: var(--chapters-bg);
+      padding: calc(var(--step) * 5) 0;
+    }
+    .chapters-preview__head {
+      max-width: 1200px;
+      margin: 0 auto calc(var(--step) * 3);
+      padding: 0 calc(var(--step) * 2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--step);
+    }
+    .chapters-preview__title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 1.75rem);
+      font-weight: 700;
+      color: #f5f5f5;
+      margin: 0;
+    }
+    .chapters-nav {
+      display: flex;
+      gap: var(--step);
+    }
+    .chapters-nav button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .chapters-nav button:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: scale(1.05);
+    }
+    .chapters-scroll {
+      display: flex;
+      gap: calc(var(--step) * 2);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: calc(var(--step) * 1) calc(var(--step) * 2) calc(var(--step) * 2);
+      max-width: 1200px;
+      margin: 0 auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) rgba(255, 255, 255, 0.1);
+    }
+    .chapters-scroll::-webkit-scrollbar { height: 6px; }
+    .chapters-scroll::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+    .chapter-card {
+      flex: 0 0 min(280px, 85vw);
+      scroll-snap-align: start;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      padding: calc(var(--step) * 2.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s;
+    }
+    .chapter-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(196, 181, 253, 0.4);
+    }
+    .chapter-card__num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: var(--step);
+    }
+    .chapter-card__h {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 var(--step);
+    }
+    .chapter-card__teaser {
+      font-size: 0.8125rem;
+      color: rgba(255, 255, 255, 0.65);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .cta-strip {
+      background: var(--bg-warm);
+      padding: calc(var(--step) * 4) calc(var(--step) * 2);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: calc(var(--step) * 2);
+    }
+    .cta-strip .btn--primary {
+      min-width: 160px;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .screen-footer-nav {
+      text-align: center;
+      padding: calc(var(--step) * 2);
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+    .screen-footer-nav button {
+      background: none;
+      border: none;
+      color: var(--accent-dark);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .screen-footer-nav button:hover { color: var(--ink); }
+
+    /* ——— Screen 2: Reader ——— */
+    .reader {
+      background: var(--bg-page);
+      min-height: 100vh;
+      padding-bottom: calc(var(--step) * 10);
+    }
+    .reader-top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 250, 250, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(26, 26, 26, 0.06);
+    }
+    .reader-top__bar {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: calc(var(--step) * 1.5) calc(var(--step) * 2);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: calc(var(--step) * 1.5);
+    }
+    .reader-back {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: rgba(26, 26, 26, 0.06);
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s;
+    }
+    .reader-back:hover { background: rgba(26, 26, 26, 0.1); }
+    .reader-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(26, 26, 26, 0.06);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .font-controls button {
+      border: none;
+      background: transparent;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.2s;
+    }
+    .font-controls button:hover { background: rgba(255, 255, 255, 0.8); }
+    .reader-progress-track {
+      height: 3px;
+      background: rgba(196, 181, 253, 0.25);
+    }
+    .reader-progress-fill {
+      height: 100%;
+      background: var(--accent-dark);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    .reader-body {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: calc(var(--step) * 4) calc(var(--step) * 2);
+    }
+    .reader-body[data-fs="small"] { font-size: var(--reader-fs-small); }
+    .reader-body[data-fs="medium"] { font-size: var(--reader-fs-medium); }
+    .reader-body[data-fs="large"] { font-size: var(--reader-fs-large); }
+
+    .summary-block {
+      background: rgba(196, 181, 253, 0.15);
+      border-radius: var(--radius-sm);
+      padding: calc(var(--step) * 2.5);
+      margin-bottom: calc(var(--step) * 4);
+      border-left: 4px solid var(--accent);
+    }
+    .summary-block p {
+      margin: 0;
+      font-style: italic;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+    .summary-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: var(--step);
+    }
+
+    .toc {
+      margin-bottom: calc(var(--step) * 5);
+    }
+    .toc h2 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      margin: 0 0 calc(var(--step) * 2);
+    }
+    .toc ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .toc li {
+      margin-bottom: calc(var(--step) * 1.5);
+      padding-bottom: calc(var(--step) * 1.5);
+      border-bottom: 1px solid rgba(26, 26, 26, 0.08);
+    }
+    .toc a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-underline-offset: 4px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .toc a:hover { color: var(--accent-dark); }
+
+    .chapter-section {
+      margin-bottom: calc(var(--step) * 6);
+      scroll-margin-top: calc(var(--step) * 10);
+    }
+    .chapter-section h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4vw, 1.875rem);
+      font-weight: 700;
+      margin: 0 0 calc(var(--step) * 2);
+      padding-top: calc(var(--step) * 2);
+      border-top: 1px solid rgba(26, 26, 26, 0.12);
+    }
+    .chapter-section p {
+      margin: 0 0 calc(var(--step) * 2);
+      color: var(--ink-muted);
+    }
+    .chapter-section a.term {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-underline-offset: 3px;
+      font-weight: 500;
+    }
+
+    .reader-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(26, 26, 26, 0.08);
+      padding: calc(var(--step) * 1.5) calc(var(--step) * 2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--step);
+      max-width: 720px;
+      margin: 0 auto;
+      box-shadow: 0 -4px 24px rgba(26, 26, 26, 0.06);
+    }
+    .reader-pct {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      min-width: 4ch;
+    }
+    .reader-bottom .btn--primary {
+      padding: calc(var(--step) * 1) calc(var(--step) * 2);
+      font-size: 0.8125rem;
+    }
+
+    /* ——— Screen 3: Library ——— */
+    .library {
+      background: var(--bg-page);
+      min-height: 100vh;
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(var(--step) * 2) calc(var(--step) * 3);
+      max-width: 1200px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+      gap: calc(var(--step) * 2);
+      border-bottom: 1px solid rgba(26, 26, 26, 0.06);
+      background: rgba(255, 255, 255, 0.8);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--ink);
+    }
+    .nav-links {
+      display: flex;
+      gap: calc(var(--step) * 3);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .nav-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--step) * 1.5);
+    }
+    .nav-actions .link-signin {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .nav-actions .link-signin:hover { color: var(--ink); }
+    .nav-actions .btn--primary {
+      padding: calc(var(--step) * 1) calc(var(--step) * 2.5);
+      font-size: 0.8125rem;
+    }
+
+    .library-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: calc(var(--step) * 6) calc(var(--step) * 3);
+    }
+    .library-main > h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 2.5rem);
+      text-align: center;
+      margin: 0 0 calc(var(--step) * 6);
+    }
+
+    .book-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: calc(var(--step) * 4);
+      align-items: center;
+      margin-bottom: calc(var(--step) * 8);
+      transition: transform 0.3s ease;
+    }
+    .book-row:hover {
+      transform: translateY(-4px);
+    }
+    @media (min-width: 768px) {
+      .book-row {
+        grid-template-columns: 1fr 1fr;
+        gap: calc(var(--step) * 5);
+      }
+      .book-row--flip .book-row__cover { order: 2; }
+      .book-row--flip .book-row__text { order: 1; }
+    }
+    .book-row__cover {
+      background: linear-gradient(145deg, #ececec, #f5f5f5);
+      border-radius: var(--radius);
+      aspect-ratio: 3 / 4;
+      max-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      transition: box-shadow 0.3s ease;
+    }
+    .book-row:hover .book-row__cover {
+      box-shadow: var(--shadow-card);
+    }
+    .book-row__cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .book-row__text h2 {
+      font-family: var(--font-body);
+      font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+      font-weight: 700;
+      margin: 0 0 calc(var(--step) * 2);
+      line-height: 1.25;
+    }
+    .book-row__text p {
+      color: var(--ink-muted);
+      margin: 0 0 calc(var(--step) * 3);
+      line-height: 1.65;
+      font-size: 0.9375rem;
+    }
+    .btn-pill {
+      border-radius: 999px;
+      padding: calc(var(--step) * 1.25) calc(var(--step) * 3);
+      font-size: 0.875rem;
+    }
+
+    .library-footer {
+      text-align: center;
+      padding: calc(var(--step) * 4);
+      color: var(--ink-muted);
+      font-size: 0.8125rem;
+    }
+    .link-back {
+      background: none;
+      border: none;
+      color: var(--accent-dark);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      font-family: inherit;
+      font-size: inherit;
+    }
+    .link-back:hover { color: var(--ink); }
+
+    @media (max-width: 767px) {
+      .nav-bar { justify-content: center; }
+      .nav-links { width: 100%; order: 3; }
+      .reader-bottom { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen 1: Landing -->
+  <section id="screen-landing" class="app-screen hero is-active" data-screen="landing" aria-label="Landing">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="hero__mesh" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <article class="book-card">
+        <div>
+          <h1 class="book-card__title">User Interview Guideline</h1>
+          <p class="book-card__subtitle">A practical playbook for planning sessions, capturing signal, and shipping insights your team can use.</p>
+        </div>
+        <div class="book-card__author">
+          <div class="book-card__avatar" aria-hidden="true"></div>
+          <span class="book-card__author-name">Morgan Ellis</span>
+        </div>
+        <div class="book-card__row">
+          <span class="price-badge">$3.50</span>
+          <button type="button" class="btn btn--primary" data-go="read">Buy &amp; Read</button>
+        </div>
+      </article>
+    </div>
+
+    <section class="chapters-preview" aria-labelledby="chapters-heading">
+      <div class="chapters-preview__head">
+        <h2 id="chapters-heading" class="chapters-preview__title">Chapters Preview</h2>
+        <div class="chapters-nav">
+          <button type="button" id="chapters-prev" aria-label="Scroll chapters left">←</button>
+          <button type="button" id="chapters-next" aria-label="Scroll chapters right">→</button>
+        </div>
+      </div>
+      <div class="chapters-scroll" id="chapters-scroll" role="region" aria-label="Chapter cards">
+        <article class="chapter-card">
+          <div class="chapter-card__num">01</div>
+          <h3 class="chapter-card__h">Planning</h3>
+          <p class="chapter-card__teaser">Define goals, recruit the right participants, and write an interview guide that keeps conversations focused without sounding scripted.</p>
+        </article>
+        <article class="chapter-card">
+          <div class="chapter-card__num">02</div>
+          <h3 class="chapter-card__h">Conducting</h3>
+          <p class="chapter-card__teaser">Build rapport fast, ask better follow-ups, and manage time so you leave every session with clear, usable notes.</p>
+        </article>
+        <article class="chapter-card">
+          <div class="chapter-card__num">03</div>
+          <h3 class="chapter-card__h">Analyzing</h3>
+          <p class="chapter-card__teaser">Turn messy transcripts into themes, evidence, and confidence levels—without drowning in highlight reels.</p>
+        </article>
+        <article class="chapter-card">
+          <div class="chapter-card__num">04</div>
+          <h3 class="chapter-card__h">Reporting</h3>
+          <p class="chapter-card__teaser">Package findings for designers, PMs, and leadership: narratives, recommendations, and the next experiment to run.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="cta-strip">
+      <button type="button" class="btn btn--primary" data-go="read">READ NOW</button>
+      <button type="button" class="btn btn--ghost">Download PDF</button>
+    </div>
+    <p class="screen-footer-nav">
+      <button type="button" data-go="library">Browse library</button>
+      · Sample e-book experience
+    </p>
+  </section>
+
+  <!-- Screen 2: Reading -->
+  <section id="screen-read" class="app-screen reader" data-screen="read" aria-label="Reading view" hidden>
+    <header class="reader-top">
+      <div class="reader-top__bar">
+        <button type="button" class="reader-back" data-go="landing" aria-label="Back to home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="reader-title" id="reader-book-title">User Interview Guideline</div>
+        <div class="font-controls" role="group" aria-label="Font size">
+          <button type="button" id="font-minus" aria-label="Smaller text">A−</button>
+          <button type="button" id="font-plus" aria-label="Larger text">A+</button>
+        </div>
+      </div>
+      <div class="reader-progress-track" aria-hidden="true">
+        <div class="reader-progress-fill" id="reader-progress-fill"></div>
+      </div>
+    </header>
+
+    <div class="reader-body" id="reader-body" data-fs="medium" tabindex="-1">
+      <div class="summary-block">
+        <div class="summary-label">Summary</div>
+        <p>This guide helps product designers and researchers run interviews that are rigorous yet humane: aligned to decision-making, grounded in participant reality, and translated into artifacts teams can act on. You will learn how to plan with intent, facilitate with curiosity, analyze with discipline, and report with clarity—whether you are validating a prototype or exploring a new problem space.</p>
+      </div>
+
+      <nav class="toc" aria-label="Table of contents">
+        <h2>Contents</h2>
+        <ul>
+          <li><a href="#ch-planning">Chapter 1 — Planning</a></li>
+          <li><a href="#ch-conducting">Chapter 2 — Conducting</a></li>
+          <li><a href="#ch-analyzing">Chapter 3 — Analyzing</a></li>
+          <li><a href="#ch-reporting">Chapter 4 — Reporting</a></li>
+        </ul>
+      </nav>
+
+      <article class="chapter-section" id="ch-planning">
+        <h3>Chapter 1 — Planning</h3>
+        <p>Strong interviews start long before you press record. Begin by writing a one-sentence <a class="term" href="#ch-planning">research question</a> that names the decision this work will inform—launch criteria, roadmap bets, or usability risks. Translate that question into three to five learning objectives your team agrees are worth a participant’s time. If you cannot explain why a topic matters to the product, it should not be in the guide.</p>
+        <p>Recruitment is where many studies quietly fail. Build a screener that filters for behaviors, not demographics alone: recent tasks, tools used, frequency of the problem, and willingness to share real workflows. Balance breadth with depth—often five to eight sessions per audience segment surface recurring patterns without pretending you have statistical power.</p>
+        <p>Your interview guide should be structured but not rigid. Use open prompts, neutral wording, and planned follow-up stems (“What happened next?” “What made that hard?”). Pilot the guide with a colleague: if a question sounds like a survey item, rewrite it into a story prompt. End every outline with a buffer for unexpected threads—some of the best insights arrive in the last five minutes.</p>
+        <p>Finally, align logistics and ethics in one pass: consent, recording policy, incentives, and how you will store data. When participants trust the process, they share sharper detail; when the team trusts the plan, they show up ready to listen—not to defend the roadmap.</p>
+      </article>
+
+      <article class="chapter-section" id="ch-conducting">
+        <h3>Chapter 2 — Conducting</h3>
+        <p>In the room (or on the call), your job is to be professionally curious. Open with a transparent agenda: what you are trying to learn, how long the session runs, and how their answers will be used. Ask permission before screen sharing or recording, and normalize honesty: there are no wrong answers—only mismatches between the product and real life.</p>
+        <p>Use the <a class="term" href="#ch-conducting">think-aloud</a> and contextual inquiry lightly. Let participants walk through a recent example of the problem space rather than hypotheticals about the future. When they describe a workaround, treat it as a signal about value and friction, not as a feature request. Your follow-ups should chase specificity: numbers, sequences, emotions, and comparisons to alternatives they have tried.</p>
+        <p>Manage time with a visible agenda, but protect depth. If a thread is producing new information, stay with it; if you are hearing repetition, gently bridge to the next topic. Have a notetaker when possible so you can stay present—eye contact and active listening change what people are willing to share.</p>
+        <p>Close with a reflective question: “What should we have asked?” and a clear next step on incentives or follow-up studies. Thank them in a way that acknowledges their expertise—their lived experience is the dataset.</p>
+      </article>
+
+      <article class="chapter-section" id="ch-analyzing">
+        <h3>Chapter 3 — Analyzing</h3>
+        <p>Analysis begins by separating observation from interpretation. Tag excerpts with the participant ID, timestamp, and whether the content is a direct quote, a behavior, or your own summary. Build a lightweight <a class="term" href="#ch-analyzing">affinity map</a> or thematic framework within 24–48 hours while memory is fresh; defer polishing until you have clustered raw notes.</p>
+        <p>Look for patterns across participants, not winners of a vote. A single vivid story can be a powerful illustration, but triangulation matters: note how many distinct participants raised a theme and in what contexts it appeared. Flag contradictions explicitly—they often reveal multiple user modes or gaps in your screening.</p>
+        <p>Rate confidence deliberately. Separate “we heard this repeatedly” from “we believe this might be true” and document the evidence behind each claim. When stakeholders push for certainty, translate uncertainty into the next research action rather than false precision.</p>
+        <p>Connect findings back to your original research question. If a theme does not inform a product decision, archive it for later. The goal is not maximal documentation; it is a defensible, prioritized set of insights the team can build from.</p>
+      </article>
+
+      <article class="chapter-section" id="ch-reporting">
+        <h3>Chapter 4 — Reporting</h3>
+        <p>Reports fail when they read like transcripts. Lead with a concise takeaway box: what we learned, why it matters now, and what we recommend doing next. Follow with evidence: short quotes, task examples, and screenshots or clips when helpful. Busy teams want the headline first; appendices satisfy skeptics.</p>
+        <p>Match format to audience. Designers benefit from journey snippets and friction maps; executives need risks, trade-offs, and opportunity sizing in plain language. For cross-functional alignment, a short narrative plus a one-page decision memo often outperforms a fifty-slide deck.</p>
+        <p>Make recommendations <a class="term" href="#ch-reporting">actionable and bounded</a>: specify the experiment, prototype test, or metric to watch, and name owners. Invite critique of the implications, not the participants—focus debate on product choices, not on whether users were “right.”</p>
+        <p>End by closing the loop. Tell participants how their input shaped the roadmap when you can, and schedule a learning review after shipped changes. Reporting is not the finish line; it is how research earns trust and a seat at the next decision.</p>
+      </article>
+    </div>
+
+    <footer class="reader-bottom">
+      <span class="reader-pct" id="reader-pct">0%</span>
+      <button type="button" class="btn btn--primary" id="btn-next-chapter">Next Chapter →</button>
+    </footer>
+  </section>
+
+  <!-- Screen 3: Library -->
+  <section id="screen-library" class="app-screen library" data-screen="library" aria-label="Library" hidden>
+    <header class="nav-bar">
+      <div class="nav-logo">Lumina Press</div>
+      <ul class="nav-links">
+        <li><a href="#">Product</a></li>
+        <li><a href="#">Solutions</a></li>
+        <li><a href="#">Resources</a></li>
+        <li><a href="#">Customers</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button type="button" class="link-signin">Sign in</button>
+        <button type="button" class="btn btn--primary">Get started</button>
+      </div>
+    </header>
+
+    <main class="library-main">
+      <h1>Featured titles</h1>
+
+      <article class="book-row">
+        <div class="book-row__cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Claude_Monet%2C_Impression%2C_soleil_levant.jpg/800px-Claude_Monet%2C_Impression%2C_soleil_levant.jpg" alt="Cover: User Interview Guideline" width="400" height="533" />
+        </div>
+        <div class="book-row__text">
+          <h2>User Interview Guideline</h2>
+          <p>Plan studies that answer real product questions, facilitate sessions that surface honest detail, and ship findings stakeholders actually use—from first screener to final readout.</p>
+          <button type="button" class="btn btn--primary btn-pill" data-go="read">Open book</button>
+        </div>
+      </article>
+
+      <article class="book-row book-row--flip">
+        <div class="book-row__cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Claude_Monet_-_Water_Lilies_-_Google_Art_Project.jpg/800px-Claude_Monet_-_Water_Lilies_-_Google_Art_Project.jpg" alt="Cover: Field Research at Scale" width="400" height="533" />
+        </div>
+        <div class="book-row__text">
+          <h2>Field Research at Scale</h2>
+          <p>Operationalize contextual inquiry across regions: vendor coordination, consent workflows, and insight pipelines that keep qualitative data connected to your analytics stack.</p>
+          <button type="button" class="btn btn--primary btn-pill">View details</button>
+        </div>
+      </article>
+
+      <article class="book-row">
+        <div class="book-row__cover">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Claude_Monet_-_Water_Lilies_-_Google_Art_Project.jpg/800px-Claude_Monet_-_Water_Lilies_-_Google_Art_Project.jpg" alt="Cover: Metrics for Qual Teams" width="400" height="533" />
+        </div>
+        <div class="book-row__text">
+          <h2>Metrics for Qual Teams</h2>
+          <p>Bridge qualitative rigor with business language: time-to-insight, decision coverage, and how to show ROI without reducing human stories to vanity scores.</p>
+          <button type="button" class="btn btn--primary btn-pill">View details</button>
+        </div>
+      </article>
+    </main>
+
+    <p class="library-footer">
+      <button type="button" class="link-back" data-go="landing">← Back to landing</button>
+    </p>
+  </section>
+
+  <script>
+(function () {
+  var screens = {
+    landing: document.getElementById("screen-landing"),
+    read: document.getElementById("screen-read"),
+    library: document.getElementById("screen-library")
+  };
+
+  var chapterIds = ["ch-planning", "ch-conducting", "ch-analyzing", "ch-reporting"];
+  var FONT_KEY = "ebookReaderFontStep";
+  var steps = ["small", "medium", "large"];
+
+  function showScreen(name) {
+    Object.keys(screens).forEach(function (key) {
+      var el = screens[key];
+      if (key === name) {
+        el.hidden = false;
+        el.classList.add("is-active");
+      } else {
+        el.classList.remove("is-active");
+        el.hidden = true;
+      }
+    });
+    if (name === "read") {
+      updateReaderProgress();
+      var rb = document.getElementById("reader-body");
+      if (rb) rb.focus({ preventScroll: true });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("[data-go]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      showScreen(btn.getAttribute("data-go"));
+    });
+  });
+
+  /* Chapter carousel */
+  var scrollEl = document.getElementById("chapters-scroll");
+  document.getElementById("chapters-prev").addEventListener("click", function () {
+    scrollEl.scrollBy({ left: -scrollEl.clientWidth * 0.6, behavior: "smooth" });
+  });
+  document.getElementById("chapters-next").addEventListener("click", function () {
+    scrollEl.scrollBy({ left: scrollEl.clientWidth * 0.6, behavior: "smooth" });
+  });
+
+  /* Reading progress */
+  var progressFill = document.getElementById("reader-progress-fill");
+  var readerPct = document.getElementById("reader-pct");
+
+  function updateReaderProgress() {
+    if (!screens.read.classList.contains("is-active")) return;
+    var scrollTop = window.scrollY || document.documentElement.scrollTop;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? Math.round((scrollTop / docHeight) * 100) : 0;
+    pct = Math.min(100, Math.max(0, pct));
+    progressFill.style.width = pct + "%";
+    readerPct.textContent = pct + "%";
+  }
+
+  window.addEventListener("scroll", updateReaderProgress, { passive: true });
+  window.addEventListener("resize", updateReaderProgress);
+
+  /* Next chapter */
+  function getCurrentChapterIndex() {
+    var mid = window.innerHeight * 0.25;
+    for (var i = chapterIds.length - 1; i >= 0; i--) {
+      var sec = document.getElementById(chapterIds[i]);
+      if (sec && sec.getBoundingClientRect().top <= mid) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById("btn-next-chapter").addEventListener("click", function () {
+    var i = getCurrentChapterIndex();
+    if (i < chapterIds.length - 1) {
+      document.getElementById(chapterIds[i + 1]).scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      showScreen("library");
+    }
+  });
+
+  /* Font size — session persistence */
+  var readerBodyEl = document.getElementById("reader-body");
+  var idx = 1;
+  try {
+    var saved = sessionStorage.getItem(FONT_KEY);
+    if (saved !== null) {
+      var parsed = parseInt(saved, 10);
+      if (!isNaN(parsed) && parsed >= 0 && parsed <= 2) idx = parsed;
+    }
+  } catch (e) {}
+  readerBodyEl.setAttribute("data-fs", steps[idx]);
+
+  document.getElementById("font-minus").addEventListener("click", function () {
+    idx = Math.max(0, idx - 1);
+    readerBodyEl.setAttribute("data-fs", steps[idx]);
+    try { sessionStorage.setItem(FONT_KEY, String(idx)); } catch (e) {}
+  });
+  document.getElementById("font-plus").addEventListener("click", function () {
+    idx = Math.min(2, idx + 1);
+    readerBodyEl.setAttribute("data-fs", steps[idx]);
+    try { sessionStorage.setItem(FONT_KEY, String(idx)); } catch (e) {}
+  });
+
+})();
+  </script>
+</body>
+</html>

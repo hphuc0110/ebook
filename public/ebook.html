@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Shelf — User Interview Guideline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Base ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --white:   #FFFFFF;
+      --off:     #F7F5F0;
+      --bg:      #F7F5F0;
+      --ink:     #111111;
+      --ink-mid: #444444;
+      --ink-low: #888888;
+      --border-nav: #E5E2DB;
+      --border: #E5E2DB;
+      --ink-soft: #444444;
+      --ink-muted: #888888;
+      --card-shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
+      --card-hover: 0 20px 60px rgba(0, 0, 0, 0.16);
+      --accent-violet: #8b5cf6;
+      --accent-indigo: #4f46e5;
+      --accent-rose: #F4715A;
+      --accent:  #C4B5FD;   /* lavender */
+      --accent-d: #7C3AED;
+      --dark-bg: #1A1A2E;
+      --dark-card: #22223B;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 8px 32px rgba(0,0,0,0.10);
+      --shadow-lg: 0 24px 64px rgba(0,0,0,0.14);
+      --font-size: 1rem; /* controlled by JS */
+      --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--off);
+      color: var(--ink);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1.2; }
+    p { line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ─── Screen System ─────────────────────────────────────────── */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--transition), transform var(--transition);
+      min-height: 100vh;
+    }
+    .screen.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .screen.entering { animation: screenIn 0.35s ease forwards; }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Site header (Shelf-style) ─────────────────────────────── */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(247, 245, 240, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-nav);
+      padding: 0 clamp(16px, 4vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      gap: 16px;
+    }
+    .site-nav .nav-logo {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.375rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+      border: none;
+      background: none;
+      padding: 8px 0;
+    }
+    .site-nav .nav-logo:hover { opacity: 0.85; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 3vw, 32px);
+      flex: 1;
+      justify-content: center;
+    }
+    .nav-links a,
+    .nav-links button.nav-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-mid);
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 8px 0;
+      font-family: inherit;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    .nav-links a:hover,
+    .nav-links button.nav-link:hover { color: var(--ink); }
+    .nav-links a.is-active,
+    .nav-links button.nav-link.is-active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .btn-nav-ghost {
+      padding: 8px 18px;
+      border: 1px solid var(--border-nav);
+      background: transparent;
+      border-radius: 100px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .btn-nav-ghost:hover { background: var(--white); }
+    .btn-nav-solid {
+      padding: 8px 18px;
+      background: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 100px;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-nav-solid:hover { background: #333; }
+
+    /* White header (landing + library top) */
+    .site-nav.site-nav--home {
+      background: #ffffff;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .site-nav.site-nav--home .btn-nav-ghost {
+      border-color: transparent;
+    }
+    .site-nav.site-nav--home .btn-nav-ghost:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    .home-search-outer {
+      position: relative;
+      z-index: 10;
+      max-width: 1200px;
+      margin: -36px auto 0;
+      padding: 0 clamp(16px, 4vw, 48px);
+    }
+    .library-search--home {
+      margin: 0;
+    }
+    .search-icon--blue svg {
+      display: block;
+    }
+
+    .home-trending-block {
+      background: var(--bg);
+      padding: 48px clamp(16px, 4vw, 48px) 56px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .home-trending-block .lib-section.section {
+      padding-bottom: 0;
+    }
+
+    .library-hero--splash {
+      background: linear-gradient(165deg, #0a0a0f 0%, #1a0f24 42%, #121018 100%) !important;
+      padding-top: 56px;
+      padding-bottom: 72px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+    }
+    #chapters-preview,
+    #hero-cta,
+    #home-trending {
+      scroll-margin-top: 88px;
+    }
+
+    /* ════════════════════════════════════════════════════════════ */
+    /*  SCREEN 1 — HERO / LANDING                                  */
+    /* ════════════════════════════════════════════════════════════ */
+    #screen-hero {
+      background: var(--off);
+    }
+
+    /* Gradient mesh hero (product strip below trending) */
+    .hero-section {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top, 0px)) 20px 64px;
+      overflow: hidden;
+    }
+    .hero-section--product {
+      min-height: auto;
+      padding: 56px 20px 72px;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 20% 20%, rgba(196,181,253,0.45) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 50% at 80% 15%, rgba(253,186,116,0.30) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 60% 85%, rgba(167,243,208,0.30) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 80% at 50% 50%, rgba(248,250,252,0.8) 0%, transparent 100%),
+        linear-gradient(160deg, #fce7ff 0%, #f0f4ff 40%, #e8fdf5 100%);
+      filter: blur(0px);
+      z-index: 0;
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 40% 40% at 75% 65%, rgba(196,181,253,0.25) 0%, transparent 70%);
+    }
+
+    /* Hero product card (not the Shelf catalog cards) */
+    .hero-book-card {
+      position: relative;
+      z-index: 1;
+      width: min(300px, 80vw);
+      aspect-ratio: 3/4;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(0,0,0,0.04);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: float 5s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-10px); }
+    }
+    .book-card-top { display: flex; flex-direction: column; gap: 12px; }
+    .book-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: var(--ink);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 100px;
+      width: fit-content;
+    }
+    .book-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .book-subtitle {
+      font-size: 0.78rem;
+      color: var(--ink-mid);
+      line-height: 1.5;
+      font-weight: 400;
+    }
+    .book-divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent) 0%, transparent 100%);
+      opacity: 0.4;
+    }
+    .book-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .author-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .author-info { display: flex; flex-direction: column; }
+    .author-name { font-size: 0.8rem; font-weight: 600; color: var(--ink); }
+    .author-role { font-size: 0.7rem; color: var(--ink-low); }
+    .book-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .price-badge {
+      background: var(--off);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+    }
+    .price-amount { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+    .price-label { font-size: 0.65rem; color: var(--ink-low); text-transform: uppercase; letter-spacing: 0.05em; }
+    .buy-btn {
+      flex: 1;
+      background: var(--ink);
+      color: var(--white);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: background 0.2s, transform 0.15s;
+      text-align: center;
+    }
+    .buy-btn:hover { background: #2d2d2d; transform: translateY(-1px); }
+
+    /* Hero subtitle text below card */
+    .hero-text {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-top: 40px;
+      max-width: 480px;
+    }
+    .hero-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .hero-text p {
+      font-size: 0.95rem;
+      color: var(--ink-mid);
+      line-height: 1.6;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+    .stat-label { font-size: 0.72rem; color: var(--ink-low); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* Chapters section */
+    .chapters-section {
+      background: var(--dark-bg);
+      padding: 64px 0 80px;
+    }
+    .chapters-header {
+      padding: 0 32px 32px;
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .chapters-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 3vw, 1.8rem);
+      color: var(--white);
+    }
+    .chapters-header span {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .chapters-scroll-wrap {
+      position: relative;
+    }
+    .chapters-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 32px 24px;
+      scrollbar-width: none;
+    }
+    .chapters-track::-webkit-scrollbar { display: none; }
+    .chapter-card {
+      scroll-snap-align: start;
+      flex-shrink: 0;
+      width: clamp(260px, 40vw, 320px);
+      background: var(--dark-card);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 28px 24px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .chapter-card:hover { transform: translateY(-3px); border-color: rgba(196,181,253,0.3); }
+    .chapter-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.08);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .chapter-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .chapter-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .chapter-teaser {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.6;
+    }
+    .chapter-tag {
+      display: inline-block;
+      margin-top: 16px;
+      background: rgba(196,181,253,0.12);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 100px;
+      border: 1px solid rgba(196,181,253,0.2);
+    }
+    .chapters-arrows {
+      display: flex;
+      gap: 8px;
+      padding: 0 32px;
+      justify-content: flex-end;
+    }
+    .arrow-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      font-size: 1rem;
+    }
+    .arrow-btn:hover { background: rgba(255,255,255,0.16); }
+
+    /* CTA Strip */
+    .cta-strip {
+      background: var(--white);
+      padding: 48px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+    .cta-strip h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 3vw, 1.8rem);
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cta-strip p {
+      font-size: 0.9rem;
+      color: var(--ink-mid);
+      max-width: 380px;
+    }
+    .cta-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--white);
+      border-radius: var(--radius-sm);
+      padding: 14px 32px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: #2d2d2d; transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 13px 32px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-ghost:hover { background: rgba(0,0,0,0.04); transform: translateY(-2px); }
+
+    /* ════════════════════════════════════════════════════════════ */
+    /*  SCREEN 2 — READING VIEW                                    */
+    /* ════════════════════════════════════════════════════════════ */
+    #screen-reader {
+      background: var(--bg);
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Reader top bar */
+    .reader-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(247, 245, 240, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-nav);
+    }
+    .reader-topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px clamp(12px, 3vw, 24px);
+      padding-top: calc(10px + env(safe-area-inset-top, 0px));
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      color: var(--ink-mid);
+      font-size: 0.875rem;
+      font-weight: 500;
+      min-width: auto;
+      min-height: 44px;
+      padding: 8px 10px 8px 4px;
+      border-radius: 10px;
+      transition: background 0.15s, color 0.15s;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .back-btn:hover { background: rgba(0,0,0,0.05); color: var(--ink); }
+    .reader-book-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--ink-low);
+      font-family: 'DM Mono', ui-monospace, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .font-btn {
+      width: 36px;
+      height: 36px;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-nav);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .font-btn:hover {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+    .reader-progress-wrap {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(0,0,0,0.06);
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent-rose);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    /* Reader content */
+    .reader-content {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+      font-size: 17px;
+      line-height: 1.85;
+    }
+
+    .summary-block {
+      background: rgba(196,181,253,0.10);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 20px 24px;
+      margin-bottom: 40px;
+    }
+    .summary-block p {
+      font-style: italic;
+      color: var(--ink-mid);
+      font-size: 0.95em;
+      line-height: 1.7;
+    }
+    .summary-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-d);
+      margin-bottom: 8px;
+    }
+
+    .toc-section { margin-bottom: 48px; }
+    .toc-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .toc-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .toc-list li { display: flex; align-items: center; gap: 12px; }
+    .toc-num { font-size: 0.72rem; font-weight: 600; color: var(--ink-low); width: 24px; }
+    .toc-link {
+      font-size: 0.9em;
+      color: var(--ink-mid);
+      text-decoration: underline;
+      text-decoration-color: rgba(196,181,253,0.6);
+      text-underline-offset: 3px;
+      transition: color 0.15s;
+      cursor: pointer;
+    }
+    .toc-link:hover { color: var(--ink); }
+
+    .chapter-section { margin-bottom: 56px; }
+    .chapter-rule { height: 1px; background: rgba(0,0,0,0.08); margin-bottom: 24px; }
+    .chapter-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 3vw, 1.8rem);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 24px;
+      line-height: 1.25;
+    }
+    .chapter-section p { color: var(--ink-mid); margin-bottom: 16px; font-size: 1em; }
+    .chapter-section a {
+      color: var(--accent-d);
+      text-decoration: underline;
+      text-decoration-color: rgba(196,181,253,0.6);
+      text-underline-offset: 2px;
+    }
+
+    /* Sticky bottom bar */
+    .reader-bottombar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(247, 245, 240, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-nav);
+      padding: 12px 16px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 100;
+    }
+    .progress-text { font-size: 0.8rem; color: var(--ink-low); font-weight: 500; }
+    .progress-text strong { color: var(--ink); font-weight: 600; }
+    .next-chapter-btn {
+      background: var(--ink);
+      color: var(--white);
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      min-height: 44px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      max-width: min(280px, 58vw);
+      transition: background 0.2s, transform 0.15s;
+    }
+    .next-chapter-btn:hover { background: #2d2d2d; transform: translateY(-1px); }
+
+    /* ════════════════════════════════════════════════════════════ */
+    /*  SCREEN 3 — LIBRARY (Shelf catalog, from ebook-app)         */
+    /* ════════════════════════════════════════════════════════════ */
+    #screen-library { background: var(--bg); }
+
+    .library-hero {
+      background: var(--ink);
+      color: #fff;
+      padding: 72px clamp(20px, 5vw, 48px) 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .library-hero::before {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.35) 0%, transparent 70%);
+    }
+    .library-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -80px;
+      left: 200px;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 113, 90, 0.28) 0%, transparent 70%);
+    }
+    .library-hero-inner {
+      max-width: 900px;
+      position: relative;
+      z-index: 1;
+    }
+    .library-hero-tag {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 16px;
+    }
+    .library-hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 4.25rem);
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 16px;
+    }
+    .library-hero-title em { color: #f4715a; font-style: italic; }
+    .library-hero-sub {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 520px;
+    }
+
+    .library-search {
+      margin: -32px clamp(16px, 4vw, 48px) 0;
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-bottom: 8px;
+    }
+    .library-search-input {
+      width: 100%;
+      max-width: 560px;
+      padding: 16px 24px 16px 52px;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: var(--card-shadow);
+      display: block;
+    }
+    .library-search-input:focus {
+      border-color: var(--accent-violet);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+    }
+    .library-search .search-icon {
+      position: absolute;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      font-size: 18px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #library-catalog-root {
+      padding: 48px clamp(16px, 4vw, 48px) calc(80px + env(safe-area-inset-bottom, 0px));
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .lib-section.section { padding: 0 0 64px; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .section-title em { font-style: italic; color: var(--ink-muted); }
+    .see-all {
+      font-size: 14px;
+      color: var(--ink-soft);
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 4px 0;
+    }
+    .see-all:hover { color: var(--ink); }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .cat-pill {
+      padding: 8px 20px;
+      border-radius: 100px;
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--white);
+      font-family: inherit;
+      color: var(--ink);
+    }
+    .cat-pill:hover,
+    .cat-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 28px;
+    }
+    .shelf-book-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .shelf-book-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--card-hover);
+    }
+    .shelf-book-card .book-cover {
+      width: 100%;
+      aspect-ratio: 3/4;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .shelf-book-card .book-cover-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.8) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .book-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .shelf-book-card .book-cover-title {
+      position: relative;
+      font-family: 'Playfair Display', serif;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+    .shelf-book-card .book-cover-author {
+      position: relative;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .shelf-book-card .book-info {
+      padding: 18px 20px 20px;
+      display: block;
+    }
+    .book-category {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .book-title-small {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .book-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .shelf-book-card .book-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .book-rating { font-size: 12px; color: var(--ink-muted); }
+    .book-rating span { color: #f59e0b; }
+
+    .featured-section { padding: 0 0 72px; }
+    .featured-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      align-items: center;
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: box-shadow 0.3s;
+    }
+    .featured-row:hover { box-shadow: var(--card-hover); }
+    .featured-row.reverse { direction: rtl; }
+    .featured-row.reverse > * { direction: ltr; }
+    .featured-cover {
+      aspect-ratio: 1/1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+    }
+    .featured-cover-inner {
+      width: 180px;
+      height: 240px;
+      border-radius: 6px 14px 14px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 18px;
+      box-shadow: -6px 6px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .featured-cover-inner::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .featured-info {
+      background: var(--white);
+      padding: 40px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .featured-tag {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+    .featured-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    .featured-desc {
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .featured-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-read {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-read:hover { background: #333; transform: translateX(3px); }
+    .btn-read-outline {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 28px;
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 100px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-read-outline:hover { background: var(--ink); color: #fff; }
+
+    .library-content { padding: 0; }
+    .genre-section { margin-bottom: 56px; }
+    .genre-section.is-hidden { display: none; }
+    .genre-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .genre-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .genre-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .genre-count { font-size: 13px; color: var(--ink-muted); margin-left: auto; }
+    .genre-books {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 20px;
+    }
+    .genre-book-card {
+      cursor: pointer;
+      transition: transform 0.25s;
+    }
+    .genre-book-card:hover { transform: translateY(-4px); }
+    .genre-cover {
+      width: 100%;
+      aspect-ratio: 3/4;
+      border-radius: 8px 14px 14px 8px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: -4px 4px 20px rgba(0, 0, 0, 0.15);
+    }
+    .genre-cover .book-cover-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.8) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .genre-cover-title {
+      position: relative;
+      font-family: 'Playfair Display', serif;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+    .genre-cover-author {
+      position: relative;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .genre-book-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .genre-book-price { font-size: 13px; color: var(--ink-muted); }
+    .genre-book-price strong { color: var(--ink); }
+
+    .cta-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .cta-nav-row .link-library {
+      background: none;
+      border: none;
+      color: var(--accent-d);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 10px 12px;
+      min-height: 44px;
+      font-family: inherit;
+    }
+    .cta-nav-row .link-library:hover { color: var(--ink); }
+
+    /* ─── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .hero-book-card { width: min(260px, 88vw); }
+      .featured-row { grid-template-columns: 1fr; }
+      .featured-row.reverse { direction: ltr; }
+      .featured-info { padding: 28px 24px; }
+      .books-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .hero-stats { gap: 20px; flex-wrap: wrap; }
+      .hero-section { padding-bottom: 48px; }
+      .chapters-section { padding: 48px 0 64px; }
+      .chapter-card { width: min(300px, 88vw); }
+      #library-catalog-root { padding-left: 20px; padding-right: 20px; }
+    }
+    @media (max-width: 480px) {
+      .chapters-header, .chapters-arrows { padding: 0 16px; }
+      .chapters-track { padding: 8px 16px 20px; scroll-padding-inline: 16px; }
+      .cta-strip { padding: 40px 16px 48px; }
+      .reader-book-title { display: none; }
+      .reader-topbar-inner { gap: 8px; padding-left: 12px; padding-right: 12px; }
+      .reader-content { padding-left: 16px; padding-right: 16px; }
+      .progress-text { font-size: 0.72rem; flex-shrink: 0; }
+      .next-chapter-btn { font-size: 0.78rem; padding: 10px 14px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  SCREEN 1 — Hero / Landing                         -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <main id="screen-hero" class="screen" role="main">
+
+    <header class="site-nav site-nav--home" aria-label="Primary">
+      <button type="button" class="nav-logo" onclick="showScreen('library')">Shelf</button>
+      <nav class="nav-links" aria-label="Main">
+        <button type="button" class="nav-link" onclick="showScreen('library')">Browse</button>
+        <button type="button" class="nav-link" onclick="goHomeSection('chapters-preview')">Chapters</button>
+        <button type="button" class="nav-link" onclick="goHomeSection('hero-cta')">Get the book</button>
+        <button type="button" class="nav-link" onclick="showScreen('reader')">Read</button>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="btn-nav-ghost" aria-label="Sign in (coming soon)">Sign in</button>
+        <button type="button" class="btn-nav-solid" onclick="showScreen('reader')">Open reader</button>
+      </div>
+    </header>
+
+    <!-- First view: dark hero + search + trending (matches Shelf landing) -->
+    <section class="library-hero library-hero--splash" aria-label="Shelf library">
+      <div class="library-hero-inner">
+        <div class="library-hero-tag">The Shelf Library</div>
+        <h1 class="library-hero-title">Every book you<br>need to <em>grow</em></h1>
+        <p class="library-hero-sub">Browse titles across business, design, fiction, science, history, research, and more — including guides written for design teams.</p>
+      </div>
+    </section>
+
+    <div class="home-search-outer">
+      <div class="library-search library-search--home">
+        <span class="search-icon search-icon--blue" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16.5 16.5L21 21" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <input type="search" class="library-search-input" id="homeSearchInput" placeholder="Search titles, authors, topics…" autocomplete="off" aria-label="Search trending titles" />
+      </div>
+    </div>
+
+    <div id="home-trending" class="home-trending-block">
+      <section class="lib-section section" aria-labelledby="home-trending-heading">
+        <div class="section-header">
+          <h2 id="home-trending-heading" class="section-title">Trending <em>right now</em></h2>
+          <button type="button" class="see-all" onclick="goLibraryGenreBrowse()">See all →</button>
+        </div>
+        <div class="category-pills" id="categoryPills-home" role="tablist" aria-label="Filter by category"></div>
+        <div class="books-grid" id="trending-grid-home"></div>
+      </section>
+    </div>
+
+    <!-- Product detail: book card + stats (scroll) -->
+    <section class="hero-section hero-section--product" aria-label="Featured guide">
+      <div class="hero-bg" aria-hidden="true"></div>
+
+      <!-- Book cover card -->
+      <article class="hero-book-card" aria-label="Book: User Interview Guideline">
+        <div class="book-card-top">
+          <div class="book-tag">
+            <svg width="8" height="8" viewBox="0 0 8 8" fill="none" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="#7C3AED"/></svg>
+            Research Guide
+          </div>
+          <h1 class="book-title">User Interview Guideline</h1>
+          <p class="book-subtitle">For Product Designers &amp; Researchers — A complete framework for planning, conducting, and analyzing user interviews.</p>
+        </div>
+        <div class="book-divider" aria-hidden="true"></div>
+        <div class="book-author">
+          <div class="author-avatar" aria-hidden="true">SA</div>
+          <div class="author-info">
+            <span class="author-name">Sofia Andersson</span>
+            <span class="author-role">Lead UX Researcher</span>
+          </div>
+        </div>
+        <div class="book-bottom">
+          <div class="price-badge" aria-label="Price: $3.50">
+            <div class="price-amount">$3.50</div>
+            <div class="price-label">PDF + Web</div>
+          </div>
+          <button class="buy-btn" onclick="showScreen('reader')">Buy &amp; Read</button>
+        </div>
+      </article>
+
+      <!-- Hero text -->
+      <div class="hero-text">
+        <h2>Master the Art of User Interviews</h2>
+        <p>A concise, practical guide trusted by product teams at leading companies worldwide.</p>
+        <div class="hero-stats" role="list" aria-label="Book statistics">
+          <div class="stat" role="listitem">
+            <div class="stat-num">4</div>
+            <div class="stat-label">Chapters</div>
+          </div>
+          <div class="stat" role="listitem">
+            <div class="stat-num">48</div>
+            <div class="stat-label">Pages</div>
+          </div>
+          <div class="stat" role="listitem">
+            <div class="stat-num">2.4k</div>
+            <div class="stat-label">Readers</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapters Preview -->
+    <section class="chapters-section" id="chapters-preview" aria-label="Chapters preview">
+      <div class="chapters-header">
+        <h2>Inside the Book</h2>
+        <span>4 chapters</span>
+      </div>
+      <div class="chapters-scroll-wrap">
+        <div class="chapters-track" id="chaptersTrack" role="list" aria-label="Chapter list">
+          <article class="chapter-card" role="listitem">
+            <div class="chapter-num" aria-hidden="true">01</div>
+            <div class="chapter-label">Chapter One</div>
+            <h3 class="chapter-title">Planning Your Interview</h3>
+            <p class="chapter-teaser">Discover how to define research objectives, recruit the right participants, and structure your discussion guide for maximum insight.</p>
+            <span class="chapter-tag">Foundation</span>
+          </article>
+          <article class="chapter-card" role="listitem">
+            <div class="chapter-num" aria-hidden="true">02</div>
+            <div class="chapter-label">Chapter Two</div>
+            <h3 class="chapter-title">Conducting the Interview</h3>
+            <p class="chapter-teaser">Master active listening, open-ended questioning, and probe techniques that surface deep, unbiased user insights in real sessions.</p>
+            <span class="chapter-tag">Core Skill</span>
+          </article>
+          <article class="chapter-card" role="listitem">
+            <div class="chapter-num" aria-hidden="true">03</div>
+            <div class="chapter-label">Chapter Three</div>
+            <h3 class="chapter-title">Analyzing the Data</h3>
+            <p class="chapter-teaser">Learn affinity mapping, thematic coding, and synthesis frameworks to transform raw interview notes into actionable design opportunities.</p>
+            <span class="chapter-tag">Synthesis</span>
+          </article>
+          <article class="chapter-card" role="listitem">
+            <div class="chapter-num" aria-hidden="true">04</div>
+            <div class="chapter-label">Chapter Four</div>
+            <h3 class="chapter-title">Reporting Findings</h3>
+            <p class="chapter-teaser">Communicate research findings with clarity and impact—crafting reports, presentations, and personas that drive product decisions.</p>
+            <span class="chapter-tag">Communication</span>
+          </article>
+        </div>
+      </div>
+      <div class="chapters-arrows" aria-label="Chapter scroll controls">
+        <button class="arrow-btn" onclick="scrollChapters(-1)" aria-label="Scroll left">&#8592;</button>
+        <button class="arrow-btn" onclick="scrollChapters(1)"  aria-label="Scroll right">&#8594;</button>
+      </div>
+    </section>
+
+    <!-- CTA Strip -->
+    <section class="cta-strip" id="hero-cta" aria-label="Call to action">
+      <h3>Ready to Transform Your Research Practice?</h3>
+      <p>Join thousands of designers and researchers who use this guide as their interview bible.</p>
+      <div class="cta-btns">
+        <button class="btn-primary" onclick="showScreen('reader')">Read Now</button>
+        <button class="btn-ghost">Download PDF</button>
+      </div>
+      <div class="cta-nav-row">
+        <button type="button" class="link-library" onclick="showScreen('library')">Browse library</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  SCREEN 2 — Reading View                           -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="screen-reader" class="screen" role="main">
+
+    <!-- Top bar -->
+    <header class="reader-topbar" role="banner">
+      <div class="reader-topbar-inner">
+        <button type="button" class="back-btn" onclick="showScreen('library')" aria-label="Back to browse">
+          <span aria-hidden="true">←</span> <span>Back</span>
+        </button>
+        <span class="reader-book-title">User Interview Guideline for Product Designers</span>
+        <div class="font-controls" role="group" aria-label="Text size">
+          <button type="button" class="font-btn" onclick="changeReaderFontSize(-1)" title="Smaller text" aria-label="Decrease font size">A−</button>
+          <button type="button" class="font-btn" onclick="changeReaderFontSize(1)" title="Larger text" aria-label="Increase font size">A+</button>
+        </div>
+      </div>
+      <div class="reader-progress-wrap" role="progressbar" aria-label="Reading progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <article class="reader-content" id="readerContent">
+
+      <!-- Summary -->
+      <div class="summary-block">
+        <div class="summary-label">Summary</div>
+        <p>This guide provides product designers and researchers with a comprehensive, step-by-step framework for planning, conducting, analyzing, and reporting user interviews. Whether you are preparing your first research session or refining a mature practice, these four chapters offer actionable techniques grounded in industry best practices and real-world experience.</p>
+      </div>
+
+      <!-- Table of Contents -->
+      <nav class="toc-section" aria-label="Table of contents">
+        <h3>Contents</h3>
+        <ul class="toc-list">
+          <li>
+            <span class="toc-num">01</span>
+            <span class="toc-link" onclick="scrollToChapter('ch1')" role="button" tabindex="0">Planning Your Interview</span>
+          </li>
+          <li>
+            <span class="toc-num">02</span>
+            <span class="toc-link" onclick="scrollToChapter('ch2')" role="button" tabindex="0">Conducting the Interview</span>
+          </li>
+          <li>
+            <span class="toc-num">03</span>
+            <span class="toc-link" onclick="scrollToChapter('ch3')" role="button" tabindex="0">Analyzing the Data</span>
+          </li>
+          <li>
+            <span class="toc-num">04</span>
+            <span class="toc-link" onclick="scrollToChapter('ch4')" role="button" tabindex="0">Reporting Findings</span>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Chapter 1 -->
+      <section class="chapter-section" id="ch1" aria-labelledby="ch1-title">
+        <div class="chapter-rule" aria-hidden="true"></div>
+        <h2 id="ch1-title">Chapter 01 — Planning Your Interview</h2>
+        <p>Effective user interviews begin long before the first question is asked. The planning phase is where the quality of your eventual insights is largely determined. Start by articulating a clear research objective: what specific question does your team need to answer, and how will the findings influence a real product decision? Without this anchor, interviews quickly drift into unfocused conversations that yield anecdote rather than insight.</p>
+        <p>Participant recruitment is equally critical. Define your screener criteria with precision, balancing demographic representation against the behavioral attributes most relevant to your research question. Aim for five to eight participants per distinct user segment — a number that consistently surfaces the majority of usable patterns without exhausting your budget. Coordinate scheduling at least one week in advance and send calendar invitations with clear instructions, consent forms, and a brief description of what participants can expect.</p>
+        <p>A well-crafted discussion guide is your session's backbone. Structure it with a warm-up phase, core topic exploration, and a wrap-up that invites participants to raise anything you may have missed. Keep questions open-ended and <a href="#" onclick="return false;">sequenced from broad to specific</a>. Avoid binary yes/no prompts; instead, favor invitations like "Tell me about the last time you…" that naturally elicit rich narrative. Share the guide with your team for feedback at least 48 hours before your first session.</p>
+        <p>Finally, prepare your logistics: recording consent, note-taking templates, and a quiet, distraction-free environment — physical or virtual. Conduct a pilot session with a colleague to test your setup, timing, and question flow. Even a 20-minute rehearsal will surface ambiguous questions and technical gremlins before they derail a live session with a real participant.</p>
+      </section>
+
+      <!-- Chapter 2 -->
+      <section class="chapter-section" id="ch2" aria-labelledby="ch2-title">
+        <div class="chapter-rule" aria-hidden="true"></div>
+        <h2 id="ch2-title">Chapter 02 — Conducting the Interview</h2>
+        <p>The opening minutes of an interview set the relational tone for everything that follows. Introduce yourself, explain the session's purpose, and explicitly state that you are evaluating the experience — not the participant. Reassure them there are no wrong answers and that candid feedback is far more valuable than polished responses. This brief framing dramatically increases psychological safety and the depth of sharing you will receive.</p>
+        <p>Active listening is the interviewer's most important skill and the most difficult to master. Resist the reflex to fill silences; a pause of three to five seconds often prompts a participant to elaborate in ways that surface their most honest thinking. When a participant says something unexpected, resist the temptation to immediately redirect to your script. Instead, use probing techniques such as "Can you tell me more about that?" or "What did you mean when you said…?" to follow the thread and uncover the underlying mental model.</p>
+        <p>Laddering is a particularly powerful technique for uncovering the <a href="#" onclick="return false;">why behind user behaviors</a>. By repeatedly asking "why does that matter to you?" you move from surface-level preferences to core values and motivations — the kind of insight that can reframe an entire product strategy. Practice this technique carefully: overuse can feel interrogative, so balance depth-seeking with empathetic acknowledgment of what the participant shares.</p>
+        <p>Close each session by thanking the participant genuinely and asking if there is anything else they would like to share. Immediately after the interview, write down your top three observations while they are still fresh. Even if you have a full recording, these hot-takes capture your intuitive sense of what was most significant — a signal that formal analysis can sometimes obscure.</p>
+      </section>
+
+      <!-- Chapter 3 -->
+      <section class="chapter-section" id="ch3" aria-labelledby="ch3-title">
+        <div class="chapter-rule" aria-hidden="true"></div>
+        <h2 id="ch3-title">Chapter 03 — Analyzing the Data</h2>
+        <p>Raw interview data — transcripts, notes, and recordings — is only as valuable as the analysis applied to it. Begin with a thorough data-cleaning pass: review your notes, fill in gaps from the recording, and timestamp key moments. Resist the urge to interpret at this stage; your goal is to create an accurate, granular record of what was said and done, not what you think it means.</p>
+        <p>Affinity mapping is the workhorse of qualitative analysis. Transfer each discrete observation, quote, or behavioral note onto an individual card (physical sticky notes or digital equivalents both work well). Then, working collaboratively with your team, cluster the cards into emergent groups based on similarity. Give each cluster a descriptive label that captures the underlying theme. Repeat this process at multiple levels of abstraction until you have a map of themes that tells a coherent story about your participants' experience.</p>
+        <p>Thematic coding adds rigor to the affinity mapping process by creating an explicit <a href="#" onclick="return false;">codebook of categories</a>. Assign codes to data segments, track the frequency and intensity of each theme across participants, and look for patterns that transcend individual sessions. Note tensions and contradictions: a finding that six of eight participants mentioned is significant, but so is a finding that only one mentioned if it represents a critical failure mode or unmet need.</p>
+        <p>Conclude your analysis by articulating key insights — statements that go beyond description to interpretation. Each insight should be grounded in specific evidence, highlight a tension or unmet need, and suggest implications for design. A good insight is surprising, specific, and actionable: it should change or validate a decision the team is facing, not merely confirm what everyone already assumed.</p>
+      </section>
+
+      <!-- Chapter 4 -->
+      <section class="chapter-section" id="ch4" aria-labelledby="ch4-title">
+        <div class="chapter-rule" aria-hidden="true"></div>
+        <h2 id="ch4-title">Chapter 04 — Reporting Findings</h2>
+        <p>A research report is only valuable if it is read, understood, and acted upon. Before you write a single slide, identify your primary audience and their decision-making context. Executives need strategic framing and clear implications; design teams need nuanced behavioral observations; engineering partners need specific, actionable constraints. Tailor your structure, vocabulary, and level of detail accordingly — one report rarely serves all audiences equally well.</p>
+        <p>Lead with insights, not methodology. Most stakeholders are not interested in how many participants you recruited or what screener criteria you used; they want to know what you learned and what it means for the product. Open your report with your three to five most important findings, each stated as a clear, human-centered insight supported by a representative quote or observed behavior. Follow with supporting evidence, then methodology, for those who want to dig deeper.</p>
+        <p>Personas and journey maps are powerful synthesis artifacts when grounded in real data. A well-constructed persona distills behavioral patterns across multiple participants into a memorable, <a href="#" onclick="return false;">decision-useful archetype</a>. Avoid the trap of making personas feel like marketing demographics; focus on attitudes, behaviors, goals, and frustrations that directly inform design decisions. Validate your personas against your raw data before presenting them — stakeholders will quickly lose trust in research that feels generic or aspirational.</p>
+        <p>Finally, close your report with explicit design implications and open questions that warrant further investigation. Research is iterative, and a great report plants the seeds for the next cycle of inquiry. Schedule a readout session with key stakeholders within one week of completing your analysis — the longer you wait, the more context you and your audience will lose. Make your findings accessible in a shared repository so they can inform future decisions long after the immediate project has concluded.</p>
+      </section>
+
+    </article>
+
+    <!-- Sticky bottom bar -->
+    <footer class="reader-bottombar" role="contentinfo">
+      <span class="progress-text" id="progressText" aria-live="polite">0% complete</span>
+      <button class="next-chapter-btn" id="nextChapterBtn" onclick="nextChapter()">
+        Next Chapter <span aria-hidden="true">&#8594;</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  SCREEN 3 — Library / Browse                       -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="screen-library" class="screen active" role="main">
+
+    <header class="site-nav site-nav--home" aria-label="Primary">
+      <button type="button" class="nav-logo" onclick="showScreen('library')">Shelf</button>
+      <nav class="nav-links" aria-label="Main">
+        <button type="button" class="nav-link is-active" onclick="showScreen('library')" aria-current="page">Browse</button>
+        <button type="button" class="nav-link" onclick="goHomeSection('chapters-preview')">Chapters</button>
+        <button type="button" class="nav-link" onclick="goHomeSection('hero-cta')">Get the book</button>
+        <button type="button" class="nav-link" onclick="showScreen('reader')">Read</button>
+      </nav>
+      <div class="nav-right">
+        <button type="button" class="btn-nav-ghost" aria-label="Sign in (coming soon)">Sign in</button>
+        <button type="button" class="btn-nav-solid" onclick="showScreen('reader')">Open reader</button>
+      </div>
+    </header>
+
+    <section class="library-hero" aria-label="Library">
+      <div class="library-hero-inner">
+        <div class="library-hero-tag">The Shelf Library</div>
+        <h1 class="library-hero-title">Every book you<br>need to <em>grow</em></h1>
+        <p class="library-hero-sub">Browse titles across business, design, fiction, science, history, research, and more — including guides written for design teams.</p>
+      </div>
+    </section>
+
+    <div class="library-search">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="search" class="library-search-input" id="librarySearchInput" placeholder="Search titles, authors, topics…" autocomplete="off" aria-label="Search catalog" />
+    </div>
+
+    <div id="library-catalog-root">
+      <section class="lib-section section" aria-labelledby="trending-heading">
+        <div class="section-header">
+          <h2 id="trending-heading" class="section-title">Trending <em>right now</em></h2>
+          <button type="button" class="see-all" onclick="document.getElementById('genre-browse')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">See all →</button>
+        </div>
+        <div class="category-pills" id="categoryPills" role="tablist" aria-label="Filter by category"></div>
+        <div class="books-grid" id="trending-grid"></div>
+      </section>
+
+      <section class="lib-section featured-section" aria-labelledby="featured-heading">
+        <div class="section-header">
+          <h2 id="featured-heading" class="section-title">Editor&#39;s <em>picks</em></h2>
+        </div>
+        <div id="featured-rows"></div>
+      </section>
+
+      <div class="library-content" id="library-content" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ─── Screen Navigation ───────────────────────────────── */
+    function showScreen(id) {
+      const screens = document.querySelectorAll('.screen');
+      screens.forEach(s => { s.style.display = 'none'; s.classList.remove('active', 'entering'); });
+
+      const el = document.getElementById('screen-' + id);
+      if (!el) return;
+      el.style.display = 'block';
+      void el.offsetWidth;
+      el.classList.add('active', 'entering');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (id === 'reader') {
+        requestAnimationFrame(function() { updateProgress(); });
+      }
+      if (id === 'library') {
+        ensureCatalogRendered();
+      }
+    }
+
+    /** Go to a section on the home screen (chapters strip, CTA, etc.) */
+    function goHomeSection(sectionId) {
+      var hero = document.getElementById('screen-hero');
+      var onHero = hero && hero.classList.contains('active');
+      function scrollToSection() {
+        var target = document.getElementById(sectionId);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (!onHero) {
+        showScreen('hero');
+        setTimeout(scrollToSection, 380);
+      } else {
+        scrollToSection();
+      }
+    }
+
+    /* ─── Chapter Scroll (hero screen) ───────────────────── */
+    function scrollChapters(dir) {
+      const track = document.getElementById('chaptersTrack');
+      if (!track) return;
+      const cardW = track.querySelector('.chapter-card').offsetWidth + 16;
+      track.scrollBy({ left: dir * cardW, behavior: 'smooth' });
+    }
+
+    /* ─── Shelf catalog (data + UI from ebook-app.html) ───── */
+    var trendingBooks = [
+      { title: 'User Interview Guideline', author: 'Sofia Andersson', category: 'Research', price: '$3.50', rating: '4.9', gradient: 'linear-gradient(145deg,#7C3AED,#4F46E5)', badge: 'Featured' },
+      { title: 'Thinking in Systems', author: 'Donella Meadows', category: 'Science', price: '$9.99', rating: '4.9', gradient: 'linear-gradient(145deg,#0D9488,#065F46)', badge: 'Bestseller' },
+      { title: 'The Creative Act', author: 'Rick Rubin', category: 'Design', price: '$7.99', rating: '4.8', gradient: 'linear-gradient(145deg,#7C3AED,#4F46E5)', badge: 'New' },
+      { title: 'Zero to One', author: 'Peter Thiel', category: 'Business', price: '$8.99', rating: '4.7', gradient: 'linear-gradient(145deg,#1E40AF,#1D4ED8)', badge: null },
+      { title: 'Atomic Habits', author: 'James Clear', category: 'Self-Help', price: '$6.99', rating: '4.9', gradient: 'linear-gradient(145deg,#D97706,#B45309)', badge: 'Top Pick' },
+      { title: 'Piranesi', author: 'Susanna Clarke', category: 'Fiction', price: '$5.99', rating: '4.8', gradient: 'linear-gradient(145deg,#BE185D,#9D174D)', badge: null },
+      { title: 'Sapiens', author: 'Yuval Noah Harari', category: 'History', price: '$9.99', rating: '4.7', gradient: 'linear-gradient(145deg,#374151,#111827)', badge: 'Classic' },
+      { title: 'The Design of Everyday Things', author: 'Don Norman', category: 'Design', price: '$7.99', rating: '4.6', gradient: 'linear-gradient(145deg,#DC2626,#B91C1C)', badge: null },
+      { title: 'Educated', author: 'Tara Westover', category: 'Memoir', price: '$6.99', rating: '4.9', gradient: 'linear-gradient(145deg,#0369A1,#075985)', badge: 'Award Winner' }
+    ];
+
+    var featuredBooks = [
+      {
+        title: "The Innovator's Dilemma",
+        author: 'Clayton Christensen',
+        tag: 'Business · Strategy',
+        desc: "Why do successful companies fail? Christensen's landmark book explains how disruptive innovations upend industries — and what leaders can do about it before it's too late.",
+        gradient: 'linear-gradient(145deg,#1E3A5F,#2563EB)',
+        bgColor: '#EFF6FF',
+        cta: 'Read Free Chapter',
+        price: '$11.99'
+      },
+      {
+        title: 'Never Split the Difference',
+        author: 'Chris Voss',
+        tag: 'Psychology · Negotiation',
+        desc: 'A former FBI hostage negotiator reveals the battle-tested strategies behind high-stakes negotiations. Practical, gripping, and immediately applicable to everyday life.',
+        gradient: 'linear-gradient(145deg,#7F1D1D,#DC2626)',
+        bgColor: '#FFF5F5',
+        cta: 'Read Free Chapter',
+        price: '$8.99'
+      },
+      {
+        title: 'A Short History of Nearly Everything',
+        author: 'Bill Bryson',
+        tag: 'Science · Popular',
+        desc: 'An awe-inspiring tour of the universe, from the Big Bang to the rise of civilization — written for anyone who has ever looked up at the stars and wondered.',
+        gradient: 'linear-gradient(145deg,#064E3B,#059669)',
+        bgColor: '#F0FDF4',
+        cta: 'Read Free Chapter',
+        price: '$7.99'
+      }
+    ];
+
+    var genreLibrary = [
+      {
+        name: 'Research & UX',
+        icon: '📋',
+        color: '#EDE9FE',
+        accentColor: '#7C3AED',
+        books: [
+          { title: 'User Interview Guideline', author: 'Sofia Andersson', gradient: 'linear-gradient(145deg,#5B21B6,#7C3AED)', price: '$3.50' },
+          { title: 'Usability Testing Playbook', author: 'Marcus Chen', gradient: 'linear-gradient(145deg,#0D9488,#0F766E)', price: '$4.00' },
+          { title: 'Synthesizing Research at Scale', author: 'Priya Nair', gradient: 'linear-gradient(145deg,#1E3A8A,#2563EB)', price: '$5.00' }
+        ]
+      },
+      {
+        name: 'Business & Strategy',
+        icon: '📈',
+        color: '#DBEAFE',
+        accentColor: '#1E40AF',
+        books: [
+          { title: 'Good to Great', author: 'Jim Collins', gradient: 'linear-gradient(145deg,#1E3A5F,#1D4ED8)', price: '$9.99' },
+          { title: 'The Lean Startup', author: 'Eric Ries', gradient: 'linear-gradient(145deg,#065F46,#059669)', price: '$8.99' },
+          { title: 'Crossing the Chasm', author: 'Geoffrey Moore', gradient: 'linear-gradient(145deg,#1E1B4B,#4338CA)', price: '$7.99' },
+          { title: 'Blue Ocean Strategy', author: 'Kim & Mauborgne', gradient: 'linear-gradient(145deg,#0C4A6E,#0EA5E9)', price: '$10.99' }
+        ]
+      },
+      {
+        name: 'Design & Creativity',
+        icon: '🎨',
+        color: '#F3E8FF',
+        accentColor: '#7C3AED',
+        books: [
+          { title: 'Steal Like an Artist', author: 'Austin Kleon', gradient: 'linear-gradient(145deg,#4C1D95,#7C3AED)', price: '$5.99' },
+          { title: 'Sprint', author: 'Jake Knapp', gradient: 'linear-gradient(145deg,#BE185D,#EC4899)', price: '$7.99' },
+          { title: 'Shape Up', author: 'Ryan Singer', gradient: 'linear-gradient(145deg,#78350F,#D97706)', price: 'Free' },
+          { title: 'The War of Art', author: 'Steven Pressfield', gradient: 'linear-gradient(145deg,#1F2937,#4B5563)', price: '$6.99' }
+        ]
+      },
+      {
+        name: 'Literary Fiction',
+        icon: '📖',
+        color: '#FEF3C7',
+        accentColor: '#D97706',
+        books: [
+          { title: 'Tomorrow, and Tomorrow', author: 'Gabrielle Zevin', gradient: 'linear-gradient(145deg,#831843,#EC4899)', price: '$7.99' },
+          { title: 'The Midnight Library', author: 'Matt Haig', gradient: 'linear-gradient(145deg,#1E3A5F,#06B6D4)', price: '$6.99' },
+          { title: 'Lessons in Chemistry', author: 'Bonnie Garmus', gradient: 'linear-gradient(145deg,#064E3B,#10B981)', price: '$7.99' },
+          { title: 'Sea of Tranquility', author: 'Emily St. John Mandel', gradient: 'linear-gradient(145deg,#0C4A6E,#6366F1)', price: '$6.99' }
+        ]
+      },
+      {
+        name: 'Science & Nature',
+        icon: '🔬',
+        color: '#DCFCE7',
+        accentColor: '#059669',
+        books: [
+          { title: 'The Selfish Gene', author: 'Richard Dawkins', gradient: 'linear-gradient(145deg,#064E3B,#065F46)', price: '$8.99' },
+          { title: 'Astrophysics for People in a Hurry', author: 'Neil deGrasse Tyson', gradient: 'linear-gradient(145deg,#0F172A,#1E3A5F)', price: '$5.99' },
+          { title: 'The Body', author: 'Bill Bryson', gradient: 'linear-gradient(145deg,#7F1D1D,#B91C1C)', price: '$9.99' },
+          { title: 'Other Minds', author: 'Peter Godfrey-Smith', gradient: 'linear-gradient(145deg,#1E3A5F,#0369A1)', price: '$7.99' }
+        ]
+      },
+      {
+        name: 'Self-Help & Growth',
+        icon: '🌱',
+        color: '#FEE2E2',
+        accentColor: '#DC2626',
+        books: [
+          { title: 'Deep Work', author: 'Cal Newport', gradient: 'linear-gradient(145deg,#1F2937,#374151)', price: '$7.99' },
+          { title: 'The Four Agreements', author: 'Don Miguel Ruiz', gradient: 'linear-gradient(145deg,#78350F,#B45309)', price: '$5.99' },
+          { title: "Man's Search for Meaning", author: 'Viktor Frankl', gradient: 'linear-gradient(145deg,#1E1B4B,#3730A3)', price: '$6.99' },
+          { title: 'The Power of Now', author: 'Eckhart Tolle', gradient: 'linear-gradient(145deg,#064E3B,#0D9488)', price: '$6.99' }
+        ]
+      },
+      {
+        name: 'History & Culture',
+        icon: '🏛️',
+        color: '#F3F4F6',
+        accentColor: '#374151',
+        books: [
+          { title: 'Guns, Germs, and Steel', author: 'Jared Diamond', gradient: 'linear-gradient(145deg,#422006,#92400E)', price: '$9.99' },
+          { title: 'The Silk Roads', author: 'Peter Frankopan', gradient: 'linear-gradient(145deg,#7C2D12,#C2410C)', price: '$10.99' },
+          { title: 'SPQR', author: 'Mary Beard', gradient: 'linear-gradient(145deg,#1C1917,#44403C)', price: '$8.99' },
+          { title: 'The Wright Brothers', author: 'David McCullough', gradient: 'linear-gradient(145deg,#0C4A6E,#075985)', price: '$7.99' }
+        ]
+      }
+    ];
+
+    var TRENDING_CATS = ['All', 'Research', 'Business', 'Design', 'Self-Help', 'Fiction', 'Science', 'History', 'Memoir'];
+    var trendingCategory = 'All';
+    var catalogReady = false;
+
+    function syncCategoryPillsActive() {
+      document.querySelectorAll('#categoryPills .cat-pill, #categoryPills-home .cat-pill').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-cat') === trendingCategory);
+      });
+    }
+
+    function ensureCatalogRendered() {
+      if (catalogReady) return;
+      catalogReady = true;
+      initCategoryPills();
+      renderTrendingGrid();
+      renderFeatured();
+      renderGenreLibrary();
+      initLibrarySearch();
+      initHomeSearch();
+    }
+
+    function initCategoryPills() {
+      ['categoryPills', 'categoryPills-home'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el || el.dataset.ready) return;
+        el.dataset.ready = '1';
+        el.innerHTML = TRENDING_CATS.map(function(cat) {
+          return '<button type="button" role="tab" class="cat-pill' + (trendingCategory === cat ? ' active' : '') + '" data-cat="' + cat + '">' + cat + '</button>';
+        }).join('');
+        el.addEventListener('click', function(e) {
+          var btn = e.target.closest('.cat-pill');
+          if (!btn) return;
+          trendingCategory = btn.getAttribute('data-cat') || 'All';
+          syncCategoryPillsActive();
+          renderTrendingGrid();
+          applyCatalogSearch();
+          applyHomeSearch();
+        });
+      });
+    }
+
+    function goLibraryGenreBrowse() {
+      showScreen('library');
+      ensureCatalogRendered();
+      setTimeout(function() {
+        var g = document.getElementById('genre-browse');
+        if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 420);
+    }
+
+    function escAttr(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    }
+
+    function renderTrendingGrid() {
+      var list = trendingBooks.filter(function(b) {
+        return trendingCategory === 'All' || b.category === trendingCategory;
+      });
+      var html = list.map(function(b) {
+        var st = escAttr(b.title + ' ' + b.author + ' ' + b.category);
+        return (
+          '<div class="shelf-book-card catalog-item" data-search-text="' + st + '" onclick="showScreen(\'reader\')">' +
+          '<div class="book-cover" style="background:' + b.gradient + '">' +
+          '<div class="book-cover-pattern"></div>' +
+          (b.badge ? '<div class="book-badge">' + b.badge + '</div>' : '') +
+          '<div class="book-cover-title">' + b.title + '</div>' +
+          '<div class="book-cover-author">' + b.author + '</div>' +
+          '</div>' +
+          '<div class="book-info">' +
+          '<div class="book-category">' + b.category + '</div>' +
+          '<div class="book-title-small">' + b.title + '</div>' +
+          '<div class="book-meta">' +
+          '<span class="book-price">' + b.price + '</span>' +
+          '<span class="book-rating"><span>★</span> ' + b.rating + '</span>' +
+          '</div></div></div>'
+        );
+      }).join('');
+      ['trending-grid', 'trending-grid-home'].forEach(function(gridId) {
+        var grid = document.getElementById(gridId);
+        if (grid) grid.innerHTML = html;
+      });
+      applyCatalogSearch();
+      applyHomeSearch();
+    }
+
+    function applyHomeSearch() {
+      var input = document.getElementById('homeSearchInput');
+      var q = input ? input.value.trim().toLowerCase() : '';
+      var grid = document.getElementById('trending-grid-home');
+      if (!grid) return;
+      if (!q) {
+        grid.querySelectorAll('.shelf-book-card').forEach(function(el) { el.style.display = ''; });
+        return;
+      }
+      grid.querySelectorAll('.shelf-book-card').forEach(function(el) {
+        var hay = (el.getAttribute('data-search-text') || '').toLowerCase();
+        el.style.display = hay.indexOf(q) !== -1 ? '' : 'none';
+      });
+    }
+
+    function initHomeSearch() {
+      var input = document.getElementById('homeSearchInput');
+      if (!input || input.dataset.bound) return;
+      input.dataset.bound = '1';
+      input.addEventListener('input', applyHomeSearch);
+    }
+
+    function renderFeatured() {
+      var container = document.getElementById('featured-rows');
+      if (!container) return;
+      container.innerHTML = featuredBooks.map(function(b, i) {
+        var st = escAttr(b.title + ' ' + b.author + ' ' + b.tag);
+        return (
+          '<div class="featured-row catalog-item' + (i % 2 === 1 ? ' reverse' : '') + '" data-search-text="' + st + '" onclick="showScreen(\'reader\')">' +
+          '<div class="featured-cover" style="background:' + b.bgColor + '">' +
+          '<div class="featured-cover-inner" style="background:' + b.gradient + '">' +
+          '<div class="book-cover-pattern"></div>' +
+          '<div class="book-cover-title" style="font-family:\'Playfair Display\',serif;font-size:18px">' + b.title + '</div>' +
+          '<div style="position:relative;color:rgba(255,255,255,0.7);font-size:11px;margin-top:5px">' + b.author + '</div>' +
+          '</div></div>' +
+          '<div class="featured-info">' +
+          '<span class="featured-tag">' + b.tag + '</span>' +
+          '<h3 class="featured-title">' + b.title + '</h3>' +
+          '<p class="featured-desc">' + b.desc + '</p>' +
+          '<div class="featured-actions">' +
+          '<button type="button" class="btn-read" onclick="event.stopPropagation();showScreen(\'reader\')">' + b.cta + ' →</button>' +
+          '<button type="button" class="btn-read-outline" onclick="event.stopPropagation()">' + b.price + '</button>' +
+          '</div></div></div>'
+        );
+      }).join('');
+      applyCatalogSearch();
+    }
+
+    function renderGenreLibrary() {
+      var container = document.getElementById('library-content');
+      if (!container) return;
+      container.innerHTML = genreLibrary.map(function(g, gi) {
+        var booksHtml = g.books.map(function(b) {
+          var st = escAttr(b.title + ' ' + b.author + ' ' + g.name);
+          return (
+            '<div class="genre-book-card catalog-item" data-search-text="' + st + '" onclick="showScreen(\'reader\')">' +
+            '<div class="genre-cover" style="background:' + b.gradient + '">' +
+            '<div class="book-cover-pattern"></div>' +
+            '<div class="genre-cover-title">' + b.title + '</div>' +
+            '<div class="genre-cover-author">' + b.author + '</div>' +
+            '</div>' +
+            '<div class="genre-book-title">' + b.title + '</div>' +
+            '<div class="genre-book-price">From <strong>' + b.price + '</strong></div>' +
+            '</div>'
+          );
+        }).join('');
+        return (
+          '<section class="genre-section" id="' + (gi === 0 ? 'genre-browse' : 'genre-section-' + gi) + '">' +
+          '<div class="genre-header">' +
+          '<div class="genre-icon" style="background:' + g.color + '">' + g.icon + '</div>' +
+          '<span class="genre-name">' + g.name + '</span>' +
+          '<span class="genre-count">' + g.books.length + ' titles</span>' +
+          '</div>' +
+          '<div class="genre-books">' + booksHtml + '</div>' +
+          '</section>'
+        );
+      }).join('');
+      applyCatalogSearch();
+    }
+
+    function applyCatalogSearch() {
+      var input = document.getElementById('librarySearchInput');
+      var q = input ? input.value.trim().toLowerCase() : '';
+      var root = document.getElementById('library-catalog-root');
+      if (!root) return;
+      if (!q) {
+        root.querySelectorAll('.catalog-item').forEach(function(el) { el.style.display = ''; });
+        root.querySelectorAll('.genre-section').forEach(function(s) { s.style.display = ''; });
+        return;
+      }
+      root.querySelectorAll('.catalog-item').forEach(function(el) {
+        var hay = (el.getAttribute('data-search-text') || '').toLowerCase();
+        el.style.display = hay.indexOf(q) !== -1 ? '' : 'none';
+      });
+      root.querySelectorAll('.genre-section').forEach(function(section) {
+        var any = false;
+        section.querySelectorAll('.genre-book-card').forEach(function(c) {
+          if (c.style.display !== 'none') any = true;
+        });
+        section.style.display = any ? '' : 'none';
+      });
+    }
+
+    function initLibrarySearch() {
+      var input = document.getElementById('librarySearchInput');
+      if (!input || input.dataset.bound) return;
+      input.dataset.bound = '1';
+      input.addEventListener('input', applyCatalogSearch);
+    }
+
+    /* ─── Reading Progress ────────────────────────────────── */
+    const chapters = ['ch1', 'ch2', 'ch3', 'ch4'];
+    const chapterTitles = [
+      'Planning Your Interview',
+      'Conducting the Interview',
+      'Analyzing the Data',
+      'Reporting Findings'
+    ];
+    let currentChapterIdx = 0;
+
+    function updateProgress() {
+      const content = document.getElementById('readerContent');
+      const bar = document.getElementById('progressBar');
+      const textEl = document.getElementById('progressText');
+      const progressEl = document.querySelector('.reader-progress-wrap');
+      if (!content || !bar || !textEl) return;
+
+      const rect = content.getBoundingClientRect();
+      const total = content.scrollHeight;
+      const scrolled = Math.max(0, -rect.top + window.innerHeight * 0.1);
+      const pct = Math.min(100, Math.round((scrolled / total) * 100));
+
+      bar.style.width = pct + '%';
+      if (progressEl) {
+        progressEl.setAttribute('aria-valuenow', String(pct));
+      }
+
+      chapters.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top;
+        if (top < window.innerHeight * 0.5) currentChapterIdx = i;
+      });
+
+      const chNum = currentChapterIdx + 1;
+      textEl.innerHTML = 'Chapter ' + chNum + ' of 4 · <strong>' + pct + '%</strong> complete';
+
+      const btn = document.getElementById('nextChapterBtn');
+      if (!btn) return;
+      if (currentChapterIdx < chapters.length - 1) {
+        btn.innerHTML = 'Next: ' + chapterTitles[currentChapterIdx + 1] + ' <span aria-hidden="true">→</span>';
+      } else {
+        btn.innerHTML = 'Finish — go to library <span aria-hidden="true">→</span>';
+      }
+    }
+
+    document.addEventListener('scroll', updateProgress, { passive: true });
+
+    function scrollToChapter(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function nextChapter() {
+      if (currentChapterIdx < chapters.length - 1) {
+        const nextId = chapters[currentChapterIdx + 1];
+        scrollToChapter(nextId);
+      } else {
+        showScreen('library');
+      }
+    }
+
+    /* ─── Reader font size (A− / A+) ───────────────────────── */
+    var readerFontPx = 17;
+    function changeReaderFontSize(delta) {
+      var content = document.getElementById('readerContent');
+      if (!content) return;
+      readerFontPx = Math.max(14, Math.min(22, readerFontPx + delta));
+      content.style.fontSize = readerFontPx + 'px';
+      try {
+        sessionStorage.setItem('ebookReaderFontPx', String(readerFontPx));
+      } catch (e) {}
+    }
+
+    (function initReaderFont() {
+      var content = document.getElementById('readerContent');
+      if (!content) return;
+      try {
+        var saved = sessionStorage.getItem('ebookReaderFontPx');
+        if (saved) {
+          readerFontPx = Math.max(14, Math.min(22, parseInt(saved, 10) || 17));
+          content.style.fontSize = readerFontPx + 'px';
+        }
+      } catch (e) {}
+    })();
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureCatalogRendered);
+    } else {
+      ensureCatalogRendered();
+    }
+  </script>
+</body>
+</html>
